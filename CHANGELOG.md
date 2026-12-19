@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Python 3.14 and 3.15 classifiers, and both versions in the CI test matrix.
+- `test-lowest` CI job that installs the oldest spaCy allowed by `pyproject.toml` and runs the test suite, so the declared lower bound stays accurate.
+
+### Changed
+- Raised the spaCy floor to `spacy>=3.8.15,<4.0`. spaCy 3.8.0–3.8.14 import `click` without declaring it as a dependency; with current `typer` (which no longer pulls in `click`) those releases fail at `import spacy` in a fresh environment.
+- CI lint now runs `pre-commit run --all-files`, so CI uses exactly the hook versions pinned in `.pre-commit-config.yaml`. Previously CI installed an unpinned `ruff`, and ruff 0.17 started formatting Markdown code blocks, which would have failed the lint job.
+- Bumped `ruff-pre-commit` to v0.17.8 and switched to the `ruff-check` hook id (`ruff` is now a legacy alias).
+- Bumped GitHub Actions to `actions/checkout@v7`, `actions/setup-python@v7`, `actions/upload-artifact@v7` and `codecov/codecov-action@v7` (Node 24 runtime).
+- Reformatted the code examples in `README.md` with ruff (whitespace and line wrapping only).
+- `CLAUDE.md` updated to reflect the supported matrix and that modernization has shipped.
+
 ## [1.1.0] — 2026-04-20
 
 ### Added

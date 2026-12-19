@@ -85,9 +85,9 @@ Sketch:
 [project]
 name = "negspacy"
 dynamic = ["version"]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
-    "spacy>=3.8,<4.0",
+    "spacy>=3.8.15,<4.0",
 ]
 
 [project.optional-dependencies]
@@ -125,8 +125,8 @@ uv pip install -e ".[dev]"
 ```
 
 Supported matrix:
-- Python: 3.9, 3.10, 3.11, 3.12, 3.13
-- spaCy: `>=3.8,<4.0` (pin bump to 4.0 when spaCy v4 stabilizes)
+- Python: 3.10, 3.11, 3.12, 3.13, 3.14, 3.15 (3.10 is past upstream end-of-life; drop it once spaCy does or the maintainer decides)
+- spaCy: `>=3.8.15,<4.0` (pin bump to 4.0 when spaCy v4 stabilizes). The floor is 3.8.15 because earlier 3.8.x releases import `click` without declaring it and fail to import in a fresh environment with current `typer`. The `test-lowest` CI job installs the floor to keep it honest.
 
 Note: test models like `en_core_web_sm` must match the installed spaCy minor version. CI should either resolve the compatible model version automatically or pin deliberately.
 
@@ -173,7 +173,7 @@ Shared fixtures (e.g., a loaded `en_core_web_sm` pipeline) belong in `tests/conf
 ```toml
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
@@ -212,10 +212,10 @@ Type hints are encouraged. `mypy` is optional at this stage; if added later, con
 
 ## Known upgrade constraints
 
-This project was last released (v1.0.3) in May 2022 against spaCy 3.3. When jumping to spaCy 3.8, be aware of the following spaCy changes that may affect behavior:
+The v1.0.x line was released against spaCy 3.3; v1.1.0 (April 2026) moved to spaCy 3.8. For reference when touching older behavior, be aware of the following spaCy changes that may affect behavior:
 
 - **spaCy 3.4**: typing-related internal changes; unlikely to affect us but worth a test run.
-- **spaCy 3.5**: dropped Python 3.6/3.7; our supported matrix must start at 3.9.
+- **spaCy 3.5**: dropped Python 3.6/3.7; our supported matrix now starts at 3.10 (spaCy 3.8 requires it).
 - **spaCy 3.7**: Pydantic v2 migration in parts of the config system. If any config validation in this repo uses Pydantic directly, it may need updates.
 - **spaCy 3.8**: changes to model packaging and the `--require-parent` flag. Primarily affects trained pipelines, not extensions like ours, but worth verifying test fixtures still load.
 
@@ -257,4 +257,4 @@ Do not publish to PyPI from a local machine. Do not commit API tokens.
 - Always read `MODERNIZATION_PLAN.md` (once created) at the start of any modernization task to understand the current PR sequence and status.
 
 ## Modernization
-During the modernization effort, the repo is in transition. The layout and packaging described above are the target state, not the current state. The current repo still has setup.py, setup.cfg, requirements.txt, and azure-pipelines.yml. PRs will progressively move it to the target. Until the packaging-modernization PR lands, dev dependencies must be installed explicitly rather than via pip install -e ".[dev]".
+The modernization effort shipped in v1.1.0: the layout and packaging described above are the current state, and `pip install -e ".[dev]"` is the supported dev install. `MODERNIZATION_PLAN.md` is kept as the historical audit; ongoing upkeep (new Python/spaCy releases, tool and action bumps) happens in small periodic PRs.
