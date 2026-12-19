@@ -32,8 +32,7 @@ from negspacy.negation import Negex
 Load spacy language model. Add negspacy pipeline object. Filtering on entity types is optional.
 ```python
 nlp = spacy.load("en_core_web_sm")
-nlp.add_pipe("negex", config={"ent_types":["PERSON","ORG"]})
-
+nlp.add_pipe("negex", config={"ent_types": ["PERSON", "ORG"]})
 ```
 
 View negations.
@@ -41,7 +40,7 @@ View negations.
 doc = nlp("She does not like Steve Jobs but likes Apple products.")
 
 for e in doc.ents:
-	print(e.text, e._.negex)
+    print(e.text, e._.negex)
 ```
 
 ```console
@@ -74,13 +73,7 @@ from negspacy.termsets import termset
 ts = termset("en")
 
 nlp = spacy.load("en_core_web_sm")
-nlp.add_pipe(
-    "negex",
-    config={
-        "neg_termset":ts.get_patterns()
-    }
-)
-
+nlp.add_pipe("negex", config={"neg_termset": ts.get_patterns()})
 ```
 
 ## Additional Functionality
@@ -93,40 +86,44 @@ nlp = spacy.load("en_core_web_sm")
 nlp.add_pipe(
     "negex",
     config={
-        "neg_termset":{
+        "neg_termset": {
             "pseudo_negations": ["might not"],
             "preceding_negations": ["not"],
-            "following_negations":["declined"],
-            "termination": ["but","however"]
+            "following_negations": ["declined"],
+            "termination": ["but", "however"],
         }
-    }
-    )
+    },
+)
 ```
 
 Add and remove individual patterns on the fly from built-in termsets
 ```python
 from negspacy.termsets import termset
+
 ts = termset("en")
-ts.add_patterns({
-            "pseudo_negations": ["my favorite pattern"],
-            "termination": ["these are", "great patterns", "but"],
-            "preceding_negations": ["wow a negation"],
-            "following_negations": ["extra negation"],
-        })
-#OR
+ts.add_patterns(
+    {
+        "pseudo_negations": ["my favorite pattern"],
+        "termination": ["these are", "great patterns", "but"],
+        "preceding_negations": ["wow a negation"],
+        "following_negations": ["extra negation"],
+    }
+)
+# OR
 ts.remove_patterns(
-        {
-            "termination": ["these are", "great patterns"],
-            "pseudo_negations": ["my favorite pattern"],
-            "preceding_negations": ["denied", "wow a negation"],
-            "following_negations": ["unlikely", "extra negation"],
-        }
-    )
+    {
+        "termination": ["these are", "great patterns"],
+        "pseudo_negations": ["my favorite pattern"],
+        "preceding_negations": ["denied", "wow a negation"],
+        "following_negations": ["unlikely", "extra negation"],
+    }
+)
 ```
 
 View patterns in use
 ```python
 from negspacy.termsets import termset
+
 ts = termset("en_clinical")
 print(ts.get_patterns())
 ```
@@ -139,7 +136,7 @@ Load spacy language model that [adds spans](https://spacy.io/api/spancategorizer
 ```python
 nlp = spacy.load("your_span_cat_model")
 # 'sc' is the default SpanGroup spans_key
-nlp.add_pipe("negex", config={"span_keys":["sc"]})
+nlp.add_pipe("negex", config={"span_keys": ["sc"]})
 ```
 
 View negations.
@@ -147,7 +144,7 @@ View negations.
 doc = nlp("Analysis showed no sign of Human TR Beta 1 mRNA")
 
 for span in doc.spans["sc"]:
-	print(span.text, span.label, span._.negex)
+    print(span.text, span.label, span._.negex)
 ```
 
 ```console
