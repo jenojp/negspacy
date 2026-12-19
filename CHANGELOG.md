@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-19
+
 ### Added
 - Python 3.14 and 3.15 classifiers, and both versions in the CI test matrix.
 - `test-lowest` CI job that installs the oldest spaCy allowed by `pyproject.toml` and runs the test suite, so the declared lower bound stays accurate.
@@ -86,7 +88,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/jenojp/negspacy/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/jenojp/negspacy/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/jenojp/negspacy/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/jenojp/negspacy/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/jenojp/negspacy/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/jenojp/negspacy/compare/1.0.1...v1.0.2
