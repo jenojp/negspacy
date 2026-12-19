@@ -13,44 +13,62 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
-      - run: pip install ruff
-      - run: ruff check .
-      - run: ruff format --check .
+          python-version: "3.13"
+      # Runs the hooks (and ruff version) pinned in .pre-commit-config.yaml,
+      # so CI and local pre-commit can never drift apart.
+      - run: pip install pre-commit
+      - run: pre-commit run --all-files --show-diff-on-failure
 
   test:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.10", "3.11", "3.12", "3.13"]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
+          allow-prereleases: true
           cache: pip
       - run: pip install -e ".[dev]"
       - run: python -m spacy download en_core_web_sm
       - run: pytest --cov=negspacy --cov-report=xml
-      - uses: codecov/codecov-action@v5
-        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+      - uses: codecov/codecov-action@v7
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
 
-  build:
-    needs: [lint, test]
+  test-lowest:
+    # Installs the oldest spaCy our declared lower bound allows, to keep the
+    # `spacy>=X` floor in pyproject.toml honest.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.13"
+      - run: pip install uv
+      - run: uv pip install --system --resolution lowest-direct -e .
+      - run: uv pip install --system pytest
+      - run: python -m spacy download en_core_web_sm
+      - run: python -c "import spacy; print('spaCy', spacy.__version__)"
+      - run: pytest
+
+  build:
+    needs: [lint, test, test-lowest]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
       - run: pip install build
       - run: python -m build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
